@@ -58,9 +58,10 @@ mas sem carregar a coleção inteira na memória.
 │   ├── 02_preparar_simulacao.py  # confere o dump (modo arquivo)
 │   ├── 03_inserir_comentarios.py # insere 1–3 comentários para a Execução 3
 │   ├── 04_evidencias.py          # consultas das evidências + tabela para o PR
-│   └── 05_silver_movies.py       # bônus: camada Silver
+│   ├── 05_silver_movies.py       # bônus: camada Silver
+│   └── 99_resetar_ambiente.py    # zera o que a pipeline gerou (desenvolvimento)
 ├── resources/job_ingestao_mflix.json   # definição do Job (3 tasks)
-├── tests/                        # 40 testes (pytest)
+├── tests/                        # 42 testes (pytest)
 └── docs/
     ├── ARQUITETURA.md
     ├── SAMPLE_MFLIX.md           # (do repositório original)
@@ -128,8 +129,8 @@ Por execução e acumulada, com limiar documentado (tabela completa em [docs/ARQ
 | Auto Loader (+5) | `cloudFiles` com checkpoint por coleção, `availableNow`, extração para landing zone |
 | Orquestração (+4) | Job com 3 tasks e dependências (`resources/job_ingestao_mflix.json`), `run_if = ALL_DONE` na Bronze |
 | Silver (+4) | `notebooks/05_silver_movies.py`: schema explícito, structs achatadas, arrays explodidos, última versão por filme |
-| Testes (+3) | 40 testes `pytest` (watermark, retry, projection, chunking, falha no meio, regra de status, transformação Spark) |
 | Observabilidade (+3) | métricas de reconciliação e histórico de schema por execução; `04_evidencias` |
+| Testes (+3) | 42 testes `pytest` (watermark, retry, projection, chunking, falha no meio, regra de status, transformação Spark) |
 
 ---
 
@@ -157,7 +158,7 @@ Depois: `notebooks/04_evidencias` (prints e tabela em Markdown para o PR) e, opc
 ### Testes locais
 ```bash
 pip install -r requirements.txt
-pytest -q          # 40 testes; os de Spark precisam de Java e são pulados se o pyspark não existir
+pytest -q          # 42 testes; os de Spark precisam de Java e são pulados se o pyspark não existir
 ```
 
 ---
@@ -171,6 +172,13 @@ MongoDB (Extended JSON, formato do `mongoexport`) ficam num volume e a classe `F
 `$gt` e a mesma projection. Todo o resto (extração, landing, Auto Loader, controle, reconciliação) é
 exatamente o mesmo código. Para usar o MongoDB real basta `origem.modo: mongodb` (ou o parâmetro
 `modo_origem=mongodb`) e o secret criado no notebook 00. O `MongoSource` é testado com `mongomock`.
+
+Origem do dump: `movies`, `comments`, `users`, `theaters` e `sessions` vêm do export público do
+`sample_mflix` (mesmos volumes do MongoDB da disciplina). `embedded_movies` vem do dataset oficial da
+MongoDB no Hugging Face (`MongoDB/embedded_movies`), que tem **1.500 documentos** (o banco da disciplina
+tem ~3.500) e foi exportado **sem o campo `_id`**. Como o MongoDB cria o `_id` de todo documento inserido,
+o `FileSource` faz o mesmo papel: gera um `ObjectId` determinístico (hash de arquivo + posição), igual em
+toda leitura, para não quebrar a idempotência. No modo `mongodb` isso não acontece: o `_id` vem do banco.
 
 Na Execução 3, `notebooks/03_inserir_comentarios` faz `insert_many` no MongoDB (modo mongodb) ou grava
 um arquivo `comments_inseridos_<timestamp>.json` no volume do dump (modo arquivo).

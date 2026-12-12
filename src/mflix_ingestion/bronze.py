@@ -71,12 +71,13 @@ def _make_batch_writer(table_fqn: str):
     """foreachBatch: deduplica o lote e faz MERGE só de inserção. Captura apenas strings
     (a função é serializada e executada no cluster)."""
 
+    # <=> (igualdade null-safe): registros em quarentena (_source_id nulo) também são deduplicados pelo hash
     def escrever_lote(batch_df: DataFrame, batch_id: int) -> None:
         from delta.tables import DeltaTable
 
         lote = batch_df.dropDuplicates(["_source_id", "_record_hash"])
         (DeltaTable.forName(batch_df.sparkSession, table_fqn).alias("t")
-            .merge(lote.alias("s"), "t._source_id = s._source_id AND t._record_hash = s._record_hash")
+            .merge(lote.alias("s"), "t._source_id <=> s._source_id AND t._record_hash = s._record_hash")
             .whenNotMatchedInsertAll()
             .execute())
 

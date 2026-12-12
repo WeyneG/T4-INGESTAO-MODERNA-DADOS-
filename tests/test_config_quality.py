@@ -75,6 +75,7 @@ def test_divergencia_no_limite_e_aceita():
     assert avaliar(_m(divergencia_acumulada_pct=1.0), 10, 1.0).status == "SUCCESS"
 
 
+
 def test_diff_de_campos_para_schema_drift():
     from mflix_ingestion.quality import diff_campos
     assert diff_campos(None, ["_id", "a"]) == ([], [])

@@ -65,7 +65,7 @@ display(spark.sql(f"""
 
 consultas = [
     f"""SELECT '{c.collection}' AS colecao, COUNT(*) AS linhas, COUNT(DISTINCT _source_id) AS source_id_distintos,
-               COUNT(*) - COUNT(DISTINCT _source_id, _record_hash) AS duplicatas_exatas,
+               COUNT(*) - COUNT(DISTINCT coalesce(_source_id, ''), _record_hash) AS duplicatas_exatas,
                COUNT(_quarantine_reason) AS em_quarentena,
                COUNT(DISTINCT _ingestion_id) AS execucoes_que_gravaram
         FROM {cfg.bronze_table(c)}"""

@@ -103,6 +103,7 @@ class Reconciler:
         return avaliar(m, int(pendente["qtd_lida_origem"]), self.cfg.limiar_divergencia_pct)
 
 
+
 # ---------------------------------------------------------------------------------------------
 # Schema drift (R7): a Bronze guarda o JSON bruto, então nenhum campo novo quebra a carga.
 # Para o drift não passar despercebido, a cada execução o schema do lote é inferido com

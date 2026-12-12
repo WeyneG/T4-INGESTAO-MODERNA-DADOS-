@@ -168,3 +168,21 @@ def test_filesource_aceita_nome_do_hugging_face(cfg):
     _gravar_dump(cfg.dump_path, "movies.json", [{"_id": ObjectId()}] * 3)
     src = FileSource(cfg.dump_path)
     assert src.count("embedded_movies") == 1 and src.count("movies") == 3
+
+
+def test_filesource_cria_id_estavel_para_documento_sem_id(cfg):
+    """Dump sem _id (export do Hugging Face): o FileSource cria o _id como o MongoDB faria,
+    sempre o mesmo para o mesmo documento, e documentos iguais recebem ids diferentes."""
+    _gravar_dump(cfg.dump_path, "sample_mflix.embedded_movies.json", [{"title": "A"}, {"title": "A"}, {"title": "B"}])
+    src = FileSource(cfg.dump_path)
+    leitura1 = list(src.find("embedded_movies", {}, None, 10))
+    leitura2 = list(src.find("embedded_movies", {}, None, 10))
+    ids = [d["_id"] for d in leitura1]
+    assert all(isinstance(i, ObjectId) for i in ids) and len(set(ids)) == 3
+    assert ids == [d["_id"] for d in leitura2]
+
+
+def test_filesource_preserva_id_existente(cfg):
+    oid = ObjectId()
+    _gravar_dump(cfg.dump_path, "users.json", [{"_id": oid, "name": "A"}])
+    assert next(FileSource(cfg.dump_path).find("users", {}, None, 10))["_id"] == oid

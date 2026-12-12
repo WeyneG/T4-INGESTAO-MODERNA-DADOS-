@@ -125,8 +125,28 @@ class FileSource(Source):
         return arquivos
 
     @staticmethod
-    def _read_file(path: str) -> Iterator[dict]:
+    def _id_simulado(arquivo: str, posicao: int):
+        """ObjectId determinístico para documento sem _id no dump.
+
+        No MongoDB todo documento tem _id: quando um arquivo sem _id é importado (mongoimport/insert),
+        o próprio banco cria um ObjectId. O export do embedded_movies publicado no Hugging Face veio
+        sem _id, então o FileSource faz o papel do banco. O id é derivado de (arquivo, posição), então
+        é o MESMO a cada leitura — senão a carga deixaria de ser idempotente.
+        """
+        import hashlib
+
+        from bson import ObjectId
+
+        return ObjectId(hashlib.md5(f"{os.path.basename(arquivo)}:{posicao}".encode()).digest()[:12])
+
+    @classmethod
+    def _read_file(cls, path: str) -> Iterator[dict]:
         from bson import json_util
+
+        def com_id(doc: dict, posicao: int) -> dict:
+            if "_id" in doc:
+                return doc
+            return {"_id": cls._id_simulado(path, posicao), **doc}
 
         with open(path, encoding="utf-8") as f:
             inicio = f.read(1)
@@ -134,12 +154,14 @@ class FileSource(Source):
                 inicio = f.read(1)
             f.seek(0)
             if inicio == "[":
-                for doc in json_util.loads(f.read()):
-                    yield doc
+                for i, doc in enumerate(json_util.loads(f.read())):
+                    yield com_id(doc, i)
             else:
+                i = 0
                 for line in f:
                     if line.strip():
-                        yield json_util.loads(line)
+                        yield com_id(json_util.loads(line), i)
+                        i += 1
 
     @staticmethod
     def _match(doc: dict, filtro: Optional[dict]) -> bool:
