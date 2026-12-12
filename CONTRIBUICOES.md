@@ -11,5 +11,7 @@
 > Histórico do fork (`github.com/WeyneG/T4-INGESTAO-MODERNA-DADOS-/commits/main`):
 
 ```
-<COLE AQUI A LISTA DE COMMITS>
+5fa3dea  Add files via upload — versão final: evidências das 3 execuções (docs/evidencias), resultados no README, CONTRIBUICOES.md e notebook 99 sem widget
+cd425a9  Add files via upload — correção: _id ausente no dump do embedded_movies (FileSource), MERGE null-safe (<=>), consulta de duplicatas do 04_evidencias e notebook 99_resetar_ambiente
+2763c12  Add files via upload — pipeline completa: src/mflix_ingestion, config, jobs, notebooks 00–05, testes, README e docs/ARQUITETURA.md
 ```
