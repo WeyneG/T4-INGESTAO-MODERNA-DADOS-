@@ -6,7 +6,7 @@
 # MAGIC (incluindo os checkpoints do Auto Loader) e os comentários inseridos pelo notebook 03.
 # MAGIC **Não apaga** o dump original (`movies.json`, `comments.json`...).
 # MAGIC
-# MAGIC Uso só em desenvolvimento. Para rodar: preencha o widget **confirmar** com `APAGAR`.
+# MAGIC ⚠️ Uso só em desenvolvimento: **Run all apaga tudo direto**, sem pedir confirmação.
 # MAGIC Depois rode de novo o `01_setup_catalogo`.
 
 # COMMAND ----------
@@ -24,10 +24,6 @@ import sys
 
 sys.path.insert(0, os.path.abspath("../src"))
 from mflix_ingestion.config import load_all
-
-dbutils.widgets.text("confirmar", "")
-if dbutils.widgets.get("confirmar") != "APAGAR":
-    raise ValueError("Escreva APAGAR no widget 'confirmar' para resetar o ambiente.")
 
 cfg, colecoes = load_all(os.path.abspath("../config"))
 

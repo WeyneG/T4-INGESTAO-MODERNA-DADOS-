@@ -1,15 +1,15 @@
 # Registro de Contribuições
 
-## Grupo: Weyne Gabriel (individual) — Turma T4
+## Grupo: Weyne Gabriel (trabalho individual) — Turma T4
 
 | Membro | Matrícula | Contribuições principais |
 |--------|-----------|--------------------------|
-| Weyne Gabriel | `<SUA MATRÍCULA>` | Todo o trabalho: arquitetura, `src/mflix_ingestion` (extração, Bronze com Auto Loader, controle, reconciliação, schema drift), jobs e orquestração, notebooks de setup/evidências/Silver, testes, documentação e execuções obrigatórias |
+| Weyne Gabriel | 2653143 | Trabalho individual: arquitetura da solução; pacote `src/mflix_ingestion` (extração com projection/batch/retry, landing em JSON Lines, Bronze com Auto Loader e MERGE só-insert, tabela de controle e watermark, reconciliação e schema drift); jobs e orquestração no Databricks Jobs; notebooks de setup, simulação, inserção de dados, evidências e Silver; testes; documentação (README, ARQUITETURA); execução das 3 cargas obrigatórias e coleta das evidências |
 
 ## Detalhamento por commit
 
-> Cole aqui a saída de: `git log --oneline --author="<seu nome no Git>"`
+> Histórico do fork (`github.com/WeyneG/T4-INGESTAO-MODERNA-DADOS-/commits/main`):
 
 ```
-<saída do git log>
+<COLE AQUI A LISTA DE COMMITS>
 ```

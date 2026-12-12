@@ -134,6 +134,31 @@ Por execução e acumulada, com limiar documentado (tabela completa em [docs/ARQ
 
 ---
 
+## Resultados das execuções obrigatórias
+
+Saída do `control_ingestion_log` (gerada pelo `notebooks/04_evidencias`, seção 8). Prints em [docs/evidencias](docs/evidencias/).
+
+| execucao | collection | load_type | status | watermark_inicial | watermark_final | qtd_lida_origem | qtd_gravada_destino | qtd_acumulada_destino | qtd_total_origem | duracao_seg |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | comments | full | SUCCESS |  | 2018-08-14T15:05:03.142000 | 50304 | 50304 | 50304 | 50304 | 120.1 |
+| 1 | embedded_movies | full | SUCCESS |  |  | 1500 | 1500 | 1500 | 1500 | 123.3 |
+| 1 | movies | full | SUCCESS |  | 2015-09-17 17:31:50.663000000 | 23539 | 23539 | 23539 | 23539 | 130.8 |
+| 1 | sessions | full | SUCCESS |  |  | 1 | 1 | 1 | 1 | 121.0 |
+| 1 | theaters | full | SUCCESS |  |  | 1564 | 1564 | 1564 | 1564 | 119.0 |
+| 1 | users | full | SUCCESS |  |  | 185 | 185 | 185 | 185 | 116.8 |
+| 2 | comments | incremental | SUCCESS | 2018-08-14T15:05:03.142000 | 2018-08-14T15:05:03.142000 | 0 | 0 | 50304 | 50304 | 58.0 |
+| 2 | movies | incremental | SUCCESS | 2015-09-17 17:31:50.663000000 | 2015-09-17 17:31:50.663000000 | 0 | 0 | 23539 | 23539 | 64.9 |
+| 3 | comments | incremental | SUCCESS | 2018-08-14T15:05:03.142000 | 2026-12-12T15:08:38.701000 | 3 | 3 | 50307 | 50307 | 65.1 |
+
+- **Execução 1 — full inicial:** as 6 coleções, origem = landing = Bronze; watermark gravada só nas incrementais.
+- **Execução 2 — incremental sem novidades** (`colecoes = comments,movies`): `qtd_lida_origem = 0`, `SUCCESS`, watermark inalterada.
+- **Execução 3 — incremental com dados** (`colecoes = comments`, após inserir 3 comentários com `notebooks/03_inserir_comentarios`):
+  lidos e gravados apenas os 3 novos; watermark avançou; a Bronze de `comments` passou de 50304 para 50307 linhas,
+  com 50307 `_source_id` distintos (nenhum registro anterior duplicado).
+- `duracao_seg` vai do início da extração até o fechamento da linha pela task da Bronze (inclui a espera entre as tasks).
+
+---
+
 ## Como executar (Databricks)
 
 ### Pré-requisitos
