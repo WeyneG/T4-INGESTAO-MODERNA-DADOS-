@@ -127,9 +127,8 @@ Por execução e acumulada, com limiar documentado (tabela completa em [docs/ARQ
 | Bônus | Implementação |
 |---|---|
 | Auto Loader (+5) | `cloudFiles` com checkpoint por coleção, `availableNow`, extração para landing zone |
-| Orquestração (+4) | Job com 3 tasks e dependências (`resources/job_ingestao_mflix.json`), `run_if = ALL_DONE` na Bronze |
+| Orquestração (parcial) | Job com 3 tasks e dependências (`resources/job_ingestao_mflix.json`), `run_if = ALL_DONE` na Bronze. Sem agendamento e sem notificação configurados |
 | Silver (+4) | `notebooks/05_silver_movies.py`: schema explícito, structs achatadas, arrays explodidos, última versão por filme |
-| Observabilidade (+3) | métricas de reconciliação e histórico de schema por execução; `04_evidencias` |
 | Testes (+3) | 42 testes `pytest` (watermark, retry, projection, chunking, falha no meio, regra de status, transformação Spark) |
 
 ---
